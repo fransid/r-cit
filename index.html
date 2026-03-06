@@ -1,0 +1,963 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Remue-méninges – Les Temps du Récit • Classe de 5ème</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;1,400&family=Source+Serif+4:wght@300;400;600&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --encre: #1a1209;
+    --parchemin: #f5eedc;
+    --or: #c8922a;
+    --rouge: #8b2e1a;
+    --vert: #2a5e3a;
+    --bleu: #1e3a5f;
+    --gris: #7a6e5e;
+    --blanc-casse: #fdf8ef;
+    --correct: #2a5e3a;
+    --incorrect: #8b2e1a;
+  }
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--parchemin);
+    background-image:
+      radial-gradient(ellipse at 10% 20%, rgba(200,146,42,0.08) 0%, transparent 50%),
+      radial-gradient(ellipse at 90% 80%, rgba(139,46,26,0.06) 0%, transparent 50%),
+      repeating-linear-gradient(0deg, transparent, transparent 28px, rgba(26,18,9,0.035) 28px, rgba(26,18,9,0.035) 29px);
+    color: var(--encre);
+    font-family: 'Source Serif 4', Georgia, serif;
+    min-height: 100vh;
+    padding: 2rem 1rem 4rem;
+  }
+
+  .page-wrapper { max-width: 860px; margin: 0 auto; }
+
+  /* ── HEADER ── */
+  header {
+    text-align: center;
+    border-top: 3px double var(--or);
+    border-bottom: 3px double var(--or);
+    padding: 2rem 1rem 1.5rem;
+    margin-bottom: 2.5rem;
+    position: relative;
+  }
+  header::before, header::after { content: '❧'; font-size: 1.4rem; color: var(--or); position: absolute; top: 50%; transform: translateY(-50%); }
+  header::before { left: 1rem; }
+  header::after  { right: 1rem; }
+  .discipline { font-size: .72rem; font-weight: 600; letter-spacing: .25em; text-transform: uppercase; color: var(--or); margin-bottom: .6rem; }
+  h1 { font-family: 'Playfair Display', serif; font-size: clamp(1.7rem, 4vw, 2.6rem); color: var(--encre); line-height: 1.15; margin-bottom: .5rem; }
+  h1 em { font-style: italic; color: var(--rouge); }
+  .sous-titre { font-size: .88rem; color: var(--gris); letter-spacing: .06em; margin-bottom: .4rem; }
+  .auteur { font-family: 'Playfair Display', serif; font-size: .9rem; font-style: italic; color: var(--or); margin-top: .6rem; }
+
+  /* ── INTRO ── */
+  .intro-card {
+    background: var(--blanc-casse);
+    border-left: 4px solid var(--or);
+    border-radius: 2px 6px 6px 2px;
+    padding: 1.2rem 1.6rem;
+    margin-bottom: 2rem;
+    box-shadow: 2px 3px 14px rgba(26,18,9,.08);
+    font-size: .93rem; line-height: 1.7; color: var(--bleu);
+  }
+  .intro-card strong { color: var(--rouge); }
+
+  /* ── LEGENDE ── */
+  .legende { display: flex; flex-wrap: wrap; gap: .6rem; margin-bottom: 2rem; justify-content: center; }
+  .badge { display: inline-flex; align-items: center; gap: .4rem; padding: .3rem .85rem; border-radius: 20px; font-size: .78rem; font-weight: 600; letter-spacing: .04em; border: 1.5px solid; }
+  .badge-imparfait { background: rgba(30,58,95,.08); border-color: var(--bleu); color: var(--bleu); }
+  .badge-passe     { background: rgba(139,46,26,.08); border-color: var(--rouge); color: var(--rouge); }
+  .badge-plusque   { background: rgba(42,94,58,.08);  border-color: var(--vert);  color: var(--vert); }
+  .badge-present   { background: rgba(200,146,42,.12);border-color: var(--or);    color: #7a5510; }
+
+  /* ── SCORE GLOBAL ── */
+  .score-global {
+    background: var(--blanc-casse);
+    border: 2px solid var(--or);
+    border-radius: 6px;
+    padding: 1rem 1.5rem;
+    text-align: center;
+    font-family: 'Playfair Display', serif;
+    font-size: 1.05rem;
+    color: var(--encre);
+    margin-bottom: 1.5rem;
+    display: none;
+  }
+  .score-global .score-num { color: var(--rouge); font-size: 1.6rem; font-weight: 700; }
+  .score-global .score-msg { font-style: italic; font-size: .9rem; color: var(--gris); margin-top: .3rem; }
+
+  /* ── CONTROLS ── */
+  .controls { display: flex; gap: .8rem; justify-content: center; margin: 1.5rem 0; flex-wrap: wrap; }
+  .btn { padding: .6rem 1.5rem; border-radius: 3px; font-family: 'Source Serif 4', serif; font-size: .85rem; font-weight: 600; letter-spacing: .05em; cursor: pointer; transition: all .2s; border: 2px solid; }
+  .btn-primary   { background: var(--encre); color: var(--parchemin); border-color: var(--encre); }
+  .btn-primary:hover { background: var(--rouge); border-color: var(--rouge); }
+  .btn-secondary { background: transparent; color: var(--encre); border-color: var(--gris); }
+  .btn-secondary:hover { border-color: var(--or); color: var(--or); }
+  .btn-verify    { background: var(--bleu); color: #fff; border-color: var(--bleu); }
+  .btn-verify:hover { background: #142848; border-color: #142848; }
+  .btn-reset     { background: transparent; color: var(--gris); border-color: var(--gris); font-size: .78rem; padding: .5rem 1rem; }
+  .btn-reset:hover { color: var(--rouge); border-color: var(--rouge); }
+
+  /* ── QUESTIONS ── */
+  .questions-grid { display: flex; flex-direction: column; gap: 1.4rem; }
+
+  .q-card {
+    background: var(--blanc-casse);
+    border-radius: 4px 8px 8px 4px;
+    border-left: 5px solid var(--gris);
+    box-shadow: 2px 3px 16px rgba(26,18,9,.07);
+    overflow: hidden;
+    transition: box-shadow .2s;
+  }
+  .q-card:hover { box-shadow: 3px 5px 22px rgba(26,18,9,.13); }
+  .q-card.imparfait { border-left-color: var(--bleu); }
+  .q-card.passe     { border-left-color: var(--rouge); }
+  .q-card.plusque   { border-left-color: var(--vert); }
+  .q-card.present   { border-left-color: var(--or); }
+  .q-card.mixed     { border-left-color: #8b6e42; }
+
+  /* état après vérification */
+  .q-card.correct-card   { border-left-color: var(--vert) !important; background: rgba(42,94,58,.04); }
+  .q-card.incorrect-card { border-left-color: var(--rouge) !important; background: rgba(139,46,26,.04); }
+
+  .q-header { display: flex; align-items: flex-start; gap: 1rem; padding: 1rem 1.3rem .6rem; }
+  .q-num { font-family: 'Playfair Display', serif; font-size: 1.4rem; font-weight: 700; color: var(--or); min-width: 2rem; line-height: 1; margin-top: .15rem; }
+  .q-body { flex: 1; }
+  .q-tag { font-size: .68rem; font-weight: 600; letter-spacing: .12em; text-transform: uppercase; margin-bottom: .3rem; opacity: .7; }
+  .q-card.imparfait .q-tag { color: var(--bleu); }
+  .q-card.passe .q-tag     { color: var(--rouge); }
+  .q-card.plusque .q-tag   { color: var(--vert); }
+  .q-card.present .q-tag   { color: #7a5510; }
+  .q-card.mixed .q-tag     { color: #8b6e42; }
+
+  .q-text { font-size: .95rem; line-height: 1.65; color: var(--encre); }
+  .q-text .phrase {
+    font-style: italic;
+    background: rgba(200,146,42,.08);
+    border-radius: 3px;
+    padding: .15rem .5rem;
+    display: inline-block;
+    margin: .3rem 0;
+    line-height: 2;
+  }
+
+  /* ── ZONE DE RÉPONSE (saisie) ── */
+  .q-input-zone {
+    padding: .5rem 1.3rem .8rem 4.2rem;
+    display: flex;
+    align-items: center;
+    gap: .7rem;
+    flex-wrap: wrap;
+  }
+  .q-input-zone label {
+    font-size: .78rem;
+    font-weight: 600;
+    letter-spacing: .08em;
+    text-transform: uppercase;
+    color: var(--gris);
+    white-space: nowrap;
+  }
+  .q-input {
+    flex: 1;
+    min-width: 180px;
+    border: 1.5px solid rgba(200,146,42,.5);
+    border-radius: 4px;
+    padding: .45rem .8rem;
+    font-family: 'Source Serif 4', serif;
+    font-size: .95rem;
+    background: rgba(255,255,255,.6);
+    color: var(--encre);
+    outline: none;
+    transition: border-color .2s, box-shadow .2s;
+  }
+  .q-input:focus { border-color: var(--or); box-shadow: 0 0 0 3px rgba(200,146,42,.15); }
+  .q-input.input-correct { border-color: var(--vert); background: rgba(42,94,58,.07); color: var(--vert); }
+  .q-input.input-incorrect { border-color: var(--rouge); background: rgba(139,46,26,.06); color: var(--rouge); }
+
+  .feedback-icon { font-size: 1.2rem; min-width: 1.4rem; }
+  .btn-check {
+    padding: .4rem 1rem;
+    border-radius: 3px;
+    font-family: 'Source Serif 4', serif;
+    font-size: .8rem;
+    font-weight: 600;
+    cursor: pointer;
+    border: 1.5px solid var(--bleu);
+    background: transparent;
+    color: var(--bleu);
+    transition: all .2s;
+    white-space: nowrap;
+  }
+  .btn-check:hover { background: var(--bleu); color: #fff; }
+
+  /* ── CORRIGÉ ── */
+  .q-corrige {
+    display: none;
+    padding: .8rem 1.3rem 1.1rem 4.2rem;
+    border-top: 1px dashed rgba(200,146,42,.3);
+  }
+  .q-corrige.visible { display: block; }
+  .corrige-label { font-size: .7rem; font-weight: 600; letter-spacing: .14em; text-transform: uppercase; color: var(--vert); margin-bottom: .3rem; }
+  .reponse { font-family: 'Playfair Display', serif; font-style: italic; font-size: 1rem; color: var(--rouge); margin-bottom: .45rem; }
+  .explication { font-size: .87rem; color: var(--encre); line-height: 1.65; background: rgba(42,94,58,.05); border-radius: 4px; padding: .6rem .9rem; border-left: 3px solid var(--vert); }
+  .explication strong { color: var(--vert); }
+
+  .toggle-corrige {
+    display: inline-flex; align-items: center; gap: .4rem;
+    background: none; border: none; cursor: pointer;
+    color: var(--gris); font-size: .8rem; font-family: 'Source Serif 4', serif;
+    text-decoration: underline; text-underline-offset: 3px;
+    margin-top: .4rem; padding: 0;
+  }
+  .toggle-corrige:hover { color: var(--or); }
+
+  /* ── FOOTER ── */
+  footer { text-align: center; margin-top: 3rem; padding-top: 1.5rem; border-top: 1px solid rgba(200,146,42,.3); font-size: .8rem; color: var(--gris); font-style: italic; }
+  footer strong { color: var(--or); font-style: normal; }
+
+  @media (max-width: 540px) {
+    .q-input-zone { padding-left: 1rem; }
+    .q-corrige    { padding-left: 1rem; }
+    .q-num { font-size: 1.2rem; }
+  }
+</style>
+</head>
+<body>
+<div class="page-wrapper">
+
+  <header>
+    <div class="discipline">Français · Grammaire du texte</div>
+    <h1>Remue-méninges :<br><em>Les Temps du Récit</em></h1>
+    <div class="sous-titre">25 questions · Classe de Cinquième</div>
+    <div class="auteur">Exercice de Sid KHALIFA</div>
+  </header>
+
+  <div class="intro-card">
+    <strong>Rappel :</strong> Dans un récit au passé, on distingue principalement quatre temps :
+    l'<strong>imparfait</strong> (description, action de fond, habitude), le <strong>passé simple</strong> (action principale, ponctuelle, qui fait avancer l'histoire), le <strong>plus-que-parfait</strong> (action antérieure à une autre dans le passé) et parfois le <strong>présent de narration</strong> (pour dynamiser le récit).<br>
+    <em>✍️ Tapez votre réponse dans chaque zone, puis cliquez sur <strong>Vérifier</strong> ou appuyez sur <kbd style="background:#e8d8b0;border:1px solid #c8922a;border-radius:3px;padding:0 4px;">Entrée</kbd>. Cliquez sur « Voir le corrigé » pour l'explication complète.</em>
+  </div>
+
+  <div class="legende">
+    <span class="badge badge-imparfait">● Imparfait</span>
+    <span class="badge badge-passe">● Passé simple</span>
+    <span class="badge badge-plusque">● Plus-que-parfait</span>
+    <span class="badge badge-present">● Présent de narration</span>
+  </div>
+
+  <div id="score-global" class="score-global">
+    Score : <span class="score-num" id="score-num">0/0</span>
+    <div class="score-msg" id="score-msg"></div>
+  </div>
+
+  <div class="controls">
+    <button class="btn btn-verify" onclick="verifyAll()">✔ Tout vérifier</button>
+    <button class="btn btn-primary" onclick="showAllCorrections()">📖 Tout révéler</button>
+    <button class="btn btn-reset" onclick="resetAll()">↺ Tout réinitialiser</button>
+  </div>
+
+  <div class="questions-grid" id="qgrid">
+
+    <!-- ═══ Q1 ═══ -->
+    <div class="q-card imparfait" data-answer="imparfait|gémissait">
+      <div class="q-header">
+        <div class="q-num">1</div>
+        <div class="q-body">
+          <div class="q-tag">Identifier l'imparfait</div>
+          <div class="q-text">Quel temps est employé dans cette phrase ? Nommez-le et relevez le verbe.<br>
+          <span class="phrase">« La vieille maison gémissait sous le vent. »</span></div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="Ex : imparfait – gémissait" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">Imparfait : « gémissait »</div>
+        <div class="explication">L'<strong>imparfait</strong> est ici le temps de la description. Il présente une action de fond, un état qui dure, sans début ni fin précis dans le récit. Il plante le décor.</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q2 ═══ -->
+    <div class="q-card passe" data-answer="passé simple|s'ouvrit|passe simple">
+      <div class="q-header">
+        <div class="q-num">2</div>
+        <div class="q-body">
+          <div class="q-tag">Identifier le passé simple</div>
+          <div class="q-text">Quel temps est utilisé ? Nommez-le et relevez le verbe conjugué.<br>
+          <span class="phrase">« Soudain, la porte s'ouvrit avec fracas. »</span></div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="Ex : passé simple – s'ouvrit" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">Passé simple : « s'ouvrit »</div>
+        <div class="explication">Le <strong>passé simple</strong> exprime une action courte, précise, qui fait avancer l'histoire. L'adverbe « soudain » renforce son caractère ponctuel et inattendu.</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q3 ═══ -->
+    <div class="q-card plusque" data-answer="plus-que-parfait|avait vu">
+      <div class="q-header">
+        <div class="q-num">3</div>
+        <div class="q-body">
+          <div class="q-tag">Identifier le plus-que-parfait</div>
+          <div class="q-text">Identifiez le temps en gras et expliquez pourquoi il est utilisé.<br>
+          <span class="phrase">« Il reconnut l'homme qu'il <strong>avait vu</strong> la veille. »</span></div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="Nommez le temps et son rôle…" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">Plus-que-parfait : « avait vu »</div>
+        <div class="explication">Le <strong>plus-que-parfait</strong> exprime une action qui s'est produite <em>avant</em> une autre action passée (ici, avant « reconnut »). Il marque l'antériorité dans le passé.</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q4 ═══ -->
+    <div class="q-card mixed" data-answer="jouaient|éclata|imparfait|passé simple">
+      <div class="q-header">
+        <div class="q-num">4</div>
+        <div class="q-body">
+          <div class="q-tag">Distinguer imparfait / passé simple</div>
+          <div class="q-text">Relevez les deux verbes conjugués, nommez leur temps respectif et expliquez l'opposition.<br>
+          <span class="phrase">« Les enfants jouaient dans le jardin quand un orage éclata. »</span></div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="Ex : jouaient (imparfait) / éclata (passé simple)" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">Imparfait : « jouaient » / Passé simple : « éclata »</div>
+        <div class="explication">L'<strong>imparfait</strong> présente l'action en train de se dérouler (toile de fond). Le <strong>passé simple</strong> introduit un événement bref et soudain qui <em>interrompt</em> cette action.</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q5 ═══ -->
+    <div class="q-card passe" data-answer="prit">
+      <div class="q-header">
+        <div class="q-num">5</div>
+        <div class="q-body">
+          <div class="q-tag">Conjuguer au passé simple</div>
+          <div class="q-text">Mettez le verbe à la forme correcte du passé simple (3ᵉ pers. sing.).<br>
+          <span class="phrase">« Elle (prendre) ______ son manteau et sortit. »</span></div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="Elle ______" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">« Elle prit son manteau et sortit. »</div>
+        <div class="explication"><em>Prendre</em> → passé simple : <strong>il/elle prit</strong>. Attention au radical irrégulier « pr- » (comme tenir → tint, venir → vint).</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q6 ═══ -->
+    <div class="q-card imparfait" data-answer="habitude|répétition|itératif|iteratif">
+      <div class="q-header">
+        <div class="q-num">6</div>
+        <div class="q-body">
+          <div class="q-tag">Imparfait d'habitude</div>
+          <div class="q-text">Quelle valeur particulière de l'imparfait est ici à l'œuvre ? Justifiez.<br>
+          <span class="phrase">« Chaque soir, le vieillard allumait sa pipe et regardait le coucher du soleil. »</span></div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="Valeur de l'imparfait : …" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">Imparfait d'habitude (ou de répétition)</div>
+        <div class="explication">L'<strong>imparfait d'habitude</strong> exprime une action régulièrement répétée dans le passé. L'indice « chaque soir » confirme cette valeur itérative.</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q7 ═══ -->
+    <div class="q-card present" data-answer="présent de narration|present de narration|narration|historique|vivacité|suspense">
+      <div class="q-header">
+        <div class="q-num">7</div>
+        <div class="q-body">
+          <div class="q-tag">Présent de narration</div>
+          <div class="q-text">Nommez le temps des verbes soulignés et expliquez l'effet produit.<br>
+          <span class="phrase">« Le chevalier avançait lentement. Soudain, il <u>voit</u> l'ennemi et <u>dégaine</u> son épée. »</span></div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="Nom du temps et effet…" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">Présent de narration : « voit », « dégaine »</div>
+        <div class="explication">Le <strong>présent de narration</strong> (ou historique) dynamise le récit : il donne l'impression que l'action se déroule sous nos yeux, créant un effet de suspense et de vivacité.</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q8 ═══ -->
+    <div class="q-card plusque" data-answer="étaient partis|etaient partis">
+      <div class="q-header">
+        <div class="q-num">8</div>
+        <div class="q-body">
+          <div class="q-tag">Former le plus-que-parfait</div>
+          <div class="q-text">Conjuguez le verbe entre parenthèses au plus-que-parfait.<br>
+          <span class="phrase">« Lorsqu'il arriva, ses amis (partir) ______ depuis une heure. »</span></div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="ses amis ______" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">« ses amis étaient partis »</div>
+        <div class="explication">Le <strong>plus-que-parfait</strong> se forme avec l'auxiliaire (être/avoir) à l'imparfait + participe passé. Partir → <em>être</em> → ils <strong>étaient partis</strong>.</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q9 ═══ -->
+    <div class="q-card mixed" data-answer="s'arrêta|s arrêta|s'arreta|s arreta">
+      <div class="q-header">
+        <div class="q-num">9</div>
+        <div class="q-body">
+          <div class="q-tag">Erreur à corriger</div>
+          <div class="q-text">Relevez le verbe mal conjugué et donnez la forme correcte.<br>
+          <span class="phrase">« Le loup courait dans la forêt, aperçut une cabane et s'arrête. »</span></div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="Forme incorrecte → forme correcte" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">« s'arrête » → « s'arrêta »</div>
+        <div class="explication">Les actions ponctuelles d'un récit au passé s'expriment au <strong>passé simple</strong>. On ne mélange pas passé simple et présent dans le même plan temporel narratif.</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q10 ═══ -->
+    <div class="q-card imparfait" data-answer="description|tableau|décor|cadre">
+      <div class="q-header">
+        <div class="q-num">10</div>
+        <div class="q-body">
+          <div class="q-tag">Imparfait de description</div>
+          <div class="q-text">Pourquoi tous les verbes de ce passage sont-ils à l'imparfait ?<br>
+          <span class="phrase">« La forêt était sombre. Les arbres portaient des feuilles rousses. Un brouillard épais flottait entre les troncs. »</span></div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="Parce que ce passage est une…" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">Imparfait de description (tableau, cadre narratif)</div>
+        <div class="explication">Ce passage est une <strong>description</strong> : aucun événement ne se produit, on peint un tableau. L'<strong>imparfait</strong> crée cette impression de durée indéfinie, d'atmosphère suspendue dans le temps.</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q11 ═══ -->
+    <div class="q-card passe" data-answer="vit|virent">
+      <div class="q-header">
+        <div class="q-num">11</div>
+        <div class="q-body">
+          <div class="q-tag">Passé simple – verbe irrégulier</div>
+          <div class="q-text">Donnez le passé simple de « voir » à la 3ᵉ personne du singulier <em>et</em> du pluriel.</div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="il/elle ___ · ils/elles ___" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">il/elle vit · ils/elles virent</div>
+        <div class="explication"><em>Voir</em> est irrégulier au passé simple : radical <strong>v-</strong> → <em>je vis, tu vis, il vit, nous vîmes, vous vîtes, ils virent</em>. À ne pas confondre avec le verbe « vivre ».</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q12 ═══ -->
+    <div class="q-card mixed" data-answer="était|surgit">
+      <div class="q-header">
+        <div class="q-num">12</div>
+        <div class="q-body">
+          <div class="q-tag">Choisir le bon temps</div>
+          <div class="q-text">Complétez avec l'imparfait ou le passé simple selon le sens.<br>
+          <span class="phrase">« La mer (être) ______ calme quand tout à coup une vague gigantesque (surgir) ______. »</span></div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="était / surgit" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">était · surgit</div>
+        <div class="explication"><em>Être calme</em> = état de fond → <strong>imparfait</strong>. <em>Surgir</em> = événement soudain et bref → <strong>passé simple</strong>. « Tout à coup » est un signal du passé simple.</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q13 ═══ -->
+    <div class="q-card plusque" data-answer="plus-que-parfait|antériorité|avait cueillis|anteriorite">
+      <div class="q-header">
+        <div class="q-num">13</div>
+        <div class="q-body">
+          <div class="q-tag">Antériorité dans le passé</div>
+          <div class="q-text">Identifiez le temps en gras et expliquez pourquoi il est obligatoire.<br>
+          <span class="phrase">« Il mangea les fruits que sa mère <strong>avait cueillis</strong> le matin. »</span></div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="Temps et raison de son emploi…" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">Plus-que-parfait : « avait cueillis »</div>
+        <div class="explication">La cueillette a eu lieu <em>avant</em> le repas. Le <strong>plus-que-parfait</strong> est obligatoire pour marquer cette antériorité : une action passée est antérieure à une autre action passée.</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q14 ═══ -->
+    <div class="q-card imparfait" data-answer="avançaient">
+      <div class="q-header">
+        <div class="q-num">14</div>
+        <div class="q-body">
+          <div class="q-tag">Conjuguer à l'imparfait</div>
+          <div class="q-text">Conjuguez à l'imparfait, 3ᵉ personne du pluriel.<br>
+          <span class="phrase">Les soldats (avancer) ______ prudemment.</span></div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="Les soldats ______" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">avançaient</div>
+        <div class="explication">Imparfait : radical de la 1ʳᵉ personne du pluriel du présent (<em>nous avançons</em>) + terminaison <strong>-aient</strong>. Le « ç » est conservé devant « -a » pour maintenir le son [s].</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q15 ═══ -->
+    <div class="q-card passe" data-answer="chantâmes|chantames">
+      <div class="q-header">
+        <div class="q-num">15</div>
+        <div class="q-body">
+          <div class="q-tag">Passé simple – 1ʳᵉ pers. pluriel</div>
+          <div class="q-text">Conjuguez « chanter » au passé simple, 1ʳᵉ personne du pluriel.</div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="Nous ______" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">Nous chantâmes</div>
+        <div class="explication">Pour les verbes en <em>-er</em>, la 1ʳᵉ personne du pluriel du passé simple prend un accent circonflexe : <strong>nous chantâmes</strong>. Ce temps est surtout utilisé à l'écrit littéraire.</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q16 ═══ -->
+    <div class="q-card mixed" data-answer="gardait|avait quitté|aperçut|imparfait|plus-que-parfait|passé simple">
+      <div class="q-header">
+        <div class="q-num">16</div>
+        <div class="q-body">
+          <div class="q-tag">Analyse de texte</div>
+          <div class="q-text">Relevez les trois verbes conjugués et nommez leur temps respectif.<br>
+          <span class="phrase">« Le berger gardait ses moutons depuis l'aube. Il avait quitté le village avant le lever du soleil. Soudain, il aperçut un loup. »</span></div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="verbe 1 (temps) / verbe 2 (temps) / verbe 3 (temps)" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">gardait (imparfait) · avait quitté (plus-que-parfait) · aperçut (passé simple)</div>
+        <div class="explication"><strong>gardait</strong> = action en cours (fond). <strong>avait quitté</strong> = action antérieure. <strong>aperçut</strong> = événement soudain. Les trois temps fonctionnent ensemble pour créer un récit cohérent.</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q17 ═══ -->
+    <div class="q-card passe" data-answer="passé simple|passe simple|littéraire|litteraire|écrit|ecrit">
+      <div class="q-header">
+        <div class="q-num">17</div>
+        <div class="q-body">
+          <div class="q-tag">Passé simple ou passé composé ?</div>
+          <div class="q-text">Dans un récit littéraire, lequel de ces deux temps emploie-t-on ? Justifiez brièvement.</div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="On emploie le… parce que…" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">Le passé simple (et non le passé composé)</div>
+        <div class="explication">Dans un récit littéraire écrit, on emploie le <strong>passé simple</strong> pour les actions principales. Le <strong>passé composé</strong> est réservé à l'oral et aux textes informatifs.</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q18 ═══ -->
+    <div class="q-card imparfait" data-answer="préparait|preparait">
+      <div class="q-header">
+        <div class="q-num">18</div>
+        <div class="q-body">
+          <div class="q-tag">Imparfait au discours indirect</div>
+          <div class="q-text">Transposez au discours indirect (narrateur au passé). Quel temps remplace le présent ?<br>
+          <span class="phrase">La sorcière dit : « Je prépare un sortilège. »</span></div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="La sorcière dit qu'elle ______" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">La sorcière dit qu'elle préparait un sortilège.</div>
+        <div class="explication">Quand le verbe introducteur est au passé, le présent du discours direct devient <strong>imparfait</strong> au discours indirect : c'est la concordance des temps.</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q19 ═══ -->
+    <div class="q-card mixed" data-answer="traversa|vainquit|libéra|libera">
+      <div class="q-header">
+        <div class="q-num">19</div>
+        <div class="q-body">
+          <div class="q-tag">Réécriture</div>
+          <div class="q-text">Réécrivez en remplaçant le passé composé par le passé simple.<br>
+          <span class="phrase">« Le chevalier a traversé la forêt, a vaincu le dragon et a libéré la princesse. »</span></div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="Le chevalier traversa…" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">Le chevalier traversa la forêt, vainquit le dragon et libéra la princesse.</div>
+        <div class="explication"><em>Traverser</em> → traversa | <em>vaincre</em> (irrégulier) → <strong>vainquit</strong> | <em>libérer</em> → libéra.</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q20 ═══ -->
+    <div class="q-card plusque" data-answer="avait détruit|avait detruit">
+      <div class="q-header">
+        <div class="q-num">20</div>
+        <div class="q-body">
+          <div class="q-tag">Plus-que-parfait ou imparfait ?</div>
+          <div class="q-text">Choisissez le bon temps et justifiez votre choix.<br>
+          <span class="phrase">« Quand les pompiers arrivèrent, le feu (détruire) ______ déjà la moitié de la forêt. »</span></div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="le feu ______" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">avait détruit (plus-que-parfait)</div>
+        <div class="explication">La destruction est <em>antérieure</em> à l'arrivée des pompiers. L'adverbe « déjà » renforce l'antériorité. On emploie donc le <strong>plus-que-parfait</strong>.</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q21 ═══ -->
+    <div class="q-card passe" data-answer="fut|eut">
+      <div class="q-header">
+        <div class="q-num">21</div>
+        <div class="q-body">
+          <div class="q-tag">Passé simple – être et avoir</div>
+          <div class="q-text">Conjuguez « être » et « avoir » au passé simple, 3ᵉ personne du singulier.</div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="il fut · il eut" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">il fut · il eut</div>
+        <div class="explication"><em>Être</em> → <strong>je fus, tu fus, il fut…</strong> | <em>Avoir</em> → <strong>j'eus, tu eus, il eut…</strong> Ces deux verbes sont entièrement irréguliers.</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q22 ═══ -->
+    <div class="q-card imparfait" data-answer="hypothétique|hypothetique|frôlement|frollement|conditionnel|aurait pu">
+      <div class="q-header">
+        <div class="q-num">22</div>
+        <div class="q-body">
+          <div class="q-tag">Valeur modale de l'imparfait</div>
+          <div class="q-text">Quelle valeur particulière a l'imparfait dans cette phrase ?<br>
+          <span class="phrase">« Encore un pas et il tombait dans le précipice ! »</span></div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="Valeur : imparfait ______" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">Imparfait à valeur hypothétique (ou de « frôlement »)</div>
+        <div class="explication">L'<strong>imparfait hypothétique</strong> exprime une action qui aurait pu se produire, une conséquence imminente évitée de justesse.</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q23 ═══ -->
+    <div class="q-card mixed" data-answer="se couchait|remarqua|avait disparu">
+      <div class="q-header">
+        <div class="q-num">23</div>
+        <div class="q-body">
+          <div class="q-tag">Rédaction guidée</div>
+          <div class="q-text">Complétez avec les temps appropriés (imparfait, passé simple, plus-que-parfait).<br>
+          <span class="phrase">« Le soleil (se coucher) _____ lentement. Léa (remarquer) _____ soudain que son frère (disparaître) _____ depuis le matin. »</span></div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="se couchait / remarqua / avait disparu" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">se couchait · remarqua · avait disparu</div>
+        <div class="explication"><em>Se coucher lentement</em> → <strong>imparfait</strong>. <em>Remarquer soudain</em> → <strong>passé simple</strong>. <em>Avoir disparu depuis le matin</em> → <strong>plus-que-parfait</strong>.</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q24 ═══ -->
+    <div class="q-card passe" data-answer="finis|finit|finîmes|finites|finirent|finîtes">
+      <div class="q-header">
+        <div class="q-num">24</div>
+        <div class="q-body">
+          <div class="q-tag">Passé simple – verbes en -ir</div>
+          <div class="q-text">Conjuguez « finir » au passé simple à toutes les personnes.</div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="je finis, tu finis, il finit…" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé</div>
+        <div class="reponse">je finis · tu finis · il finit · nous finîmes · vous finîtes · ils finirent</div>
+        <div class="explication">Verbes en <em>-ir</em> (2ᵉ groupe) → modèle <strong>-is / -is / -it / -îmes / -îtes / -irent</strong>. Accent circonflexe aux 1ʳᵉ et 2ᵉ personnes du pluriel.</div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+    <!-- ═══ Q25 ═══ -->
+    <div class="q-card mixed" data-answer="imparfait|passé simple|plus-que-parfait|présent de narration|passe simple|present de narration">
+      <div class="q-header">
+        <div class="q-num">25</div>
+        <div class="q-body">
+          <div class="q-tag">Synthèse – les quatre temps</div>
+          <div class="q-text">Citez les quatre temps du récit et résumez en un mot le rôle principal de chacun.</div>
+        </div>
+      </div>
+      <div class="q-input-zone">
+        <label>Votre réponse :</label>
+        <input class="q-input" type="text" placeholder="Ex : imparfait = description, passé simple = …" autocomplete="off" onkeydown="if(event.key==='Enter')checkCard(this.closest('.q-card'))">
+        <span class="feedback-icon"></span>
+        <button class="btn-check" onclick="checkCard(this.closest('.q-card'))">Vérifier</button>
+      </div>
+      <div class="q-corrige">
+        <div class="corrige-label">✔ Corrigé – Tableau récapitulatif</div>
+        <div class="explication" style="line-height:2.1">
+          <strong>Imparfait</strong> → description, état, habitude, action de fond.<br>
+          <strong>Passé simple</strong> → action ponctuelle, précise, qui fait avancer le récit.<br>
+          <strong>Plus-que-parfait</strong> → action antérieure à une autre action passée (flashback).<br>
+          <strong>Présent de narration</strong> → rend le récit vivant, crée un effet de suspense.
+        </div>
+      </div>
+      <div style="padding: 0 1.3rem .7rem 4.2rem;"><button class="toggle-corrige" onclick="toggleCorrige(this)">▸ Voir le corrigé</button></div>
+    </div>
+
+  </div><!-- /questions-grid -->
+
+  <div class="controls" style="margin-top:2.5rem;">
+    <button class="btn btn-verify" onclick="verifyAll()">✔ Tout vérifier</button>
+    <button class="btn btn-primary" onclick="showAllCorrections()">📖 Tout révéler</button>
+    <button class="btn btn-reset" onclick="resetAll()">↺ Réinitialiser</button>
+  </div>
+
+  <footer>
+    <p>Exercice réalisé par <strong>Sid KHALIFA</strong> · Classe de Cinquième · Français – Grammaire du récit</p>
+    <p style="margin-top:.4rem;">25 questions sur les temps du récit : imparfait, passé simple, plus-que-parfait, présent de narration</p>
+  </footer>
+
+</div>
+
+<script>
+  // Normalise une chaîne pour la comparaison
+  function normalize(str) {
+    return str.trim().toLowerCase()
+      .normalize('NFD').replace(/[\u0300-\u036f]/g, '') // enlève les accents
+      .replace(/['']/g, "'")
+      .replace(/\s+/g, ' ');
+  }
+
+  // Vérifie une carte individuelle
+  function checkCard(card) {
+    const input  = card.querySelector('.q-input');
+    const icon   = card.querySelector('.feedback-icon');
+    const answers = card.dataset.answer.split('|');
+    const userVal = normalize(input.value);
+
+    if (!userVal) return;
+
+    const isCorrect = answers.some(a => userVal.includes(normalize(a)));
+
+    input.classList.remove('input-correct', 'input-incorrect');
+    card.classList.remove('correct-card', 'incorrect-card');
+
+    if (isCorrect) {
+      input.classList.add('input-correct');
+      card.classList.add('correct-card');
+      icon.textContent = '✅';
+    } else {
+      input.classList.add('input-incorrect');
+      card.classList.add('incorrect-card');
+      icon.textContent = '❌';
+    }
+    card.dataset.checked = isCorrect ? 'correct' : 'incorrect';
+    updateScore();
+  }
+
+  function toggleCorrige(btn) {
+    const corrige = btn.closest('.q-card').querySelector('.q-corrige');
+    const isVisible = corrige.classList.contains('visible');
+    corrige.classList.toggle('visible', !isVisible);
+    btn.textContent = isVisible ? '▸ Voir le corrigé' : '▾ Masquer le corrigé';
+  }
+
+  function verifyAll() {
+    document.querySelectorAll('.q-card').forEach(card => {
+      const input = card.querySelector('.q-input');
+      if (input && input.value.trim()) checkCard(card);
+    });
+  }
+
+  function showAllCorrections() {
+    document.querySelectorAll('.q-corrige').forEach(c => c.classList.add('visible'));
+    document.querySelectorAll('.toggle-corrige').forEach(b => b.textContent = '▾ Masquer le corrigé');
+  }
+
+  function resetAll() {
+    document.querySelectorAll('.q-card').forEach(card => {
+      const input = card.querySelector('.q-input');
+      const icon  = card.querySelector('.feedback-icon');
+      if (input) { input.value = ''; input.classList.remove('input-correct','input-incorrect'); }
+      if (icon) icon.textContent = '';
+      card.classList.remove('correct-card','incorrect-card');
+      card.dataset.checked = '';
+      const corrige = card.querySelector('.q-corrige');
+      if (corrige) corrige.classList.remove('visible');
+      const btn = card.querySelector('.toggle-corrige');
+      if (btn) btn.textContent = '▸ Voir le corrigé';
+    });
+    document.getElementById('score-global').style.display = 'none';
+  }
+
+  function updateScore() {
+    const cards   = document.querySelectorAll('.q-card[data-checked]');
+    const checked = [...cards].filter(c => c.dataset.checked !== '');
+    const correct = checked.filter(c => c.dataset.checked === 'correct').length;
+    if (checked.length === 0) return;
+
+    const box = document.getElementById('score-global');
+    box.style.display = 'block';
+    document.getElementById('score-num').textContent = correct + '/' + checked.length;
+
+    const pct = Math.round(correct / checked.length * 100);
+    const msgs = ['Courage, tu peux y arriver ! 💪', 'Continue tes efforts ! 📖', 'Assez bien ! Encore un effort 👍', 'Bien joué ! 🎉', 'Excellent travail ! ⭐'];
+    document.getElementById('score-msg').textContent = pct < 20 ? msgs[0] : pct < 50 ? msgs[1] : pct < 70 ? msgs[2] : pct < 90 ? msgs[3] : msgs[4];
+  }
+</script>
+</body>
+</html>
